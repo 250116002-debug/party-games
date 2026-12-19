@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hannah's Party Games</title>
+<meta name="claude:search" content="A colourful classroom game for elementary English learners with four mini-games on the verb be, subject pronouns, days of the week and numbers 0 to 20. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#e4002b;--red2:light-dark(#b8001f,#ff4d6d);--sun:#ffd23f;--bg:light-dark(#fff7f0,#1b0a10);--card:light-dark(#ffffff,#2a1219);--ink:light-dark(#22121a,#fbeef1);--mute:light-dark(#6b5560,#c9aab4);--ok:#1fa463;--bad:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:22px 16px 26px;position:relative;overflow:hidden}
+header .in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;position:relative}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:4px 0 0;opacity:.9}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font-weight:800;font-size:18px}
+.pill b{color:var(--sun);font-family:Fredoka}
+.rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 100% 0,rgba(255,255,255,.12) 0 6deg,transparent 6deg 14deg);pointer-events:none}
+</style>
+<header><div class="rays"></div><div class="in">
+<div><h1>Hannah's Party Games</h1><p>English File Elementary · 1A · grammar &amp; vocabulary</p></div>
+<div class="hud"><span class="pill">⭐ <b id="score">0</b> points</span><span class="pill">🔥 streak <b id="streak">0</b></span><span class="pill">🏆 best <b id="best">0</b></span></div>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:24px 16px 48px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tile{background:var(--card);color:var(--ink);text-align:left;padding:20px;border-radius:22px;box-shadow:0 6px 0 var(--red2);display:grid;gap:6px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .ico{font-size:40px}
+.tile h2{font-size:24px}
+.tile .tag{font-size:13px;font-weight:800;color:var(--red2)}
+.tile .stars{color:var(--sun);font-size:20px;letter-spacing:2px;text-shadow:0 1px 0 #0003}
+.sec{font-family:Fredoka;font-size:28px;margin:28px 0 12px}
+</style>
+<main id="app"></main>
+
+<style>
+.stage{background:var(--card);border-radius:26px;padding:clamp(18px,4vw,36px);box-shadow:0 8px 0 var(--red2);text-align:center;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.back{background:transparent;color:var(--mute);font-weight:800;padding:0 10px}
+.bar{height:12px;background:light-dark(#f3e3e7,#3b1a23);border-radius:9px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .3s linear}
+.q{font-family:Fredoka;font-size:clamp(30px,6vw,52px);margin:18px 0 26px}
+.q .gap{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--red);color:var(--red)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.opt{background:var(--red);color:#fff;font-family:Fredoka;font-size:28px;padding:16px;box-shadow:0 5px 0 #0004}
+.opt:nth-child(2){background:#1d6fd6}.opt:nth-child(3){background:#f08c00}.opt:nth-child(4){background:#1fa463}
+.opt.ok{outline:6px solid var(--ok)}.opt.no{opacity:.35}
+.fb{min-height:34px;font-weight:800;font-size:20px;margin-top:16px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hint{color:var(--mute);font-size:15px}
+.say{background:var(--sun);color:#22121a;font-weight:800;padding:0 18px}
+.end .big{font-size:56px;color:var(--red)}
+.end .stars{font-size:48px;color:var(--sun);margin:8px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.go{background:var(--red);color:#fff;font-weight:800;padding:0 26px;font-size:19px}
+.ghost{background:transparent;border:2px solid var(--red);color:var(--red2);font-weight:800;padding:0 22px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:#1d6fd6;color:#fff;font-weight:800;font-size:20px;padding:0 18px}
+.chip.used{visibility:hidden}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0;min-height:56px}
+.slot{min-width:110px;min-height:50px;border:3px dashed var(--mute);border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.slot.f{border-style:solid;border-color:var(--ok);background:light-dark(#e6f7ee,#123222)}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.card{background:var(--red);color:#fff;font-weight:800;font-size:20px;min-height:96px;padding:8px}
+.card.up{background:#fff8d6;color:#22121a;box-shadow:inset 0 0 0 3px var(--sun)}
+.card.done{background:var(--ok);color:#fff}
+.burst{position:fixed;pointer-events:none;font-size:28px;animation:fly 900ms ease-out forwards;z-index:9}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+footer{color:var(--mute);font-size:14px;text-align:center;padding:0 16px 30px}
+</style>
+<footer>Have fun! Scores stay on this device.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={score:0,streak:0,best:0,stars:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('hpg')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('hpg',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+const hud=()=>{$('#score').textContent=S.score;$('#streak').textContent=S.streak;$('#best').textContent=S.best};
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const burst=(el,ch)=>{const r=el.getBoundingClientRect();for(let i=0;i<10;i++){const b=document.createElement('span');b.className='burst';b.textContent=ch[i%ch.length];b.style.left=r.left+r.width/2+'px';b.style.top=r.top+r.height/2+'px';b.style.setProperty('--x',(Math.random()*300-150)+'px');b.style.setProperty('--y',(Math.random()*-220-40)+'px');document.body.appendChild(b);setTimeout(()=>b.remove(),950)}};
+const good=el=>{S.streak++;S.score+=10+Math.min(S.streak,10)*2;S.best=Math.max(S.best,S.streak);hud();save();burst(el,['⭐','🎉','✨'])};
+const bad=el=>{S.streak=0;hud();save();el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)};
+
+/* ---------- question banks ---------- */
+const BE=[["I","Mike.","am"],["We","from London.","are"],["He","early.","is"],["They","teachers.","are"],["Today","Wednesday.","is"],["I","sorry.","am"],["It","a hotel.","is"],["You","in room 402.","are"],["She","a student.","is"],["My name","Carla.","is"],["I","in a taxi.","am"],["Hannah and Mike","at a party.","are"],["My mum","a teacher.","is"],["It","Saturday today.","is"],["You and I","friends.","are"],["The dog","seven.","is"]];
+const CON=[["I am","I'm"],["you are","you're"],["he is","he's"],["she is","she's"],["it is","it's"],["we are","we're"],["they are","they're"],["my name is","my name's"]];
+const CONX=["I'm","you're","he's","she's","it's","we're","they're","my name's","I'r","he're","they's","we's","you'm","it're"];
+const PRO=[["John is in room 5.","He's in room 5."],["Sam and I are early.","We're early."],["Julia is a teacher.","She's a teacher."],["The school is in Madrid.","It's in Madrid."],["Mike and Hannah are students.","They're students."],["Mrs Archer is very well.","She's very well."],["The party is on Saturday.","It's on Saturday."],["Anna and I are from London.","We're from London."],["Mike is from Brighton.","He's from Brighton."],["Max and Bella are dogs.","They're dogs."]];
+const PROALL=["He's","She's","It's","We're","They're","I'm","You're"];
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+const GREET=[["Hello","Hi"],["My name's…","I'm…"],["Very well","Fine"],["Thank you","Thanks"],["Goodbye","Bye"],["Nice to meet you.","Nice to meet you, too."]];
+
+const GAMES=[
+ {id:'be',sec:'Grammar',ico:'🎯',t:'am · is · are',d:'Pick the right form of be. 10 questions — fast answers keep your streak!'},
+ {id:'pro',sec:'Grammar',ico:'🔁',t:'Pronoun swap',d:'Replace the name with a pronoun + contraction: Julia is → She\'s.'},
+ {id:'days',sec:'Vocabulary',ico:'📅',t:'Days in order',d:'Tap the days of the week from Monday to Sunday. Beat the clock!'},
+ {id:'num',sec:'Vocabulary',ico:'🔢',t:'Number blast 0–20',d:'Listen or read the number and pick the right word. Spelling counts.'},
+];
+
+/* ---------- menu ---------- */
+const menu=()=>{
+ const block=s=>`<h2 class="sec">${s}</h2><div class="menu">`+GAMES.filter(g=>g.sec==s).map(g=>`<button class="tile" data-g="${g.id}"><span class="ico">${g.ico}</span><span class="tag">${g.sec}</span><h2>${g.t}</h2><span>${g.d}</span><span class="stars">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</span></button>`).join('')+'</div>';
+ app.innerHTML=block('Grammar')+block('Vocabulary')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
+ app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>run(b.dataset.g));
+ $('#reset').onclick=()=>{S={score:0,streak:0,best:0,stars:{}};save();hud();menu()};
+};
+
+/* ---------- generic multiple-choice round ---------- */
+const mc=(id,title,items,render)=>{
+ let i=0,right=0;
+ const next=()=>{
+  if(i>=items.length)return finish(id,title,right,items.length);
+  const it=render(items[i]);
+  app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>${title} · ${i+1}/${items.length}</b>${it.speak?'<button class="say">🔊 Listen</button>':'<span></span>'}</div>
+  <div class="bar"><i style="width:${i/items.length*100}%"></i></div><div class="q">${it.q}</div>
+  <div class="opts">${it.opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div class="fb"></div>${it.hint?`<p class="hint">${it.hint}</p>`:''}</div>`;
+  app.querySelector('.back').onclick=menu;
+  if(it.speak){app.querySelector('.say').onclick=()=>say(it.speak)}
+  let tried=false;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const fb=app.querySelector('.fb');
+   if(b.textContent===it.a){b.classList.add('ok');if(!tried)right++;good(b);fb.className='fb ok';fb.textContent=it.ok||'Correct! 🎉';
+     app.querySelectorAll('.opt').forEach(x=>x.disabled=true);i++;setTimeout(next,900)}
+   else{tried=true;b.classList.add('no');b.disabled=true;bad(b);fb.className='fb bad';fb.textContent='Try again!'}
+  });
+ };
+ next();
+};
+
+const finish=(id,title,right,total)=>{
+ const st=right==total?3:right>=total*.7?2:right>0?1:0;
+ S.stars[id]=Math.max(S.stars[id]||0,st);save();
+ app.innerHTML=`<div class="stage end"><h2 class="big">${st==3?'Perfect!':st==2?'Great job!':'Good try!'}</h2>
+ <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="font-size:22px"><b>${right}/${total}</b> right first time · ${title}</p>
+ <div class="row"><button class="go" id="again">Play again</button><button class="ghost" id="home">All games</button></div></div>`;
+ $('#again').onclick=()=>run(id);$('#home').onclick=menu;
+ if(st==3)burst($('.big'),['🎉','⭐','🥳','✨']);
+};
+
+/* ---------- days ordering ---------- */
+const days=()=>{
+ let n=0,t0=Date.now(),miss=0;
+ app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Days in order</b><b id="clock">0.0 s</b></div>
+ <p class="hint">Tap the days from Monday to Sunday.</p><div class="slots">${DAYS.map(()=>'<span class="slot"></span>').join('')}</div>
+ <div class="pool">${shuf(DAYS).map(d=>`<button class="chip">${d}</button>`).join('')}</div><div class="fb"></div></div>`;
+ app.querySelector('.back').onclick=()=>{clearInterval(tm);menu()};
+ const tm=setInterval(()=>{const c=$('#clock');if(c)c.textContent=((Date.now()-t0)/1000).toFixed(1)+' s'},100);
+ app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+  if(b.textContent===DAYS[n]){const s=app.querySelectorAll('.slot')[n];s.textContent=DAYS[n];s.classList.add('f');b.classList.add('used');say(DAYS[n]);good(s);n++;
+   if(n==7){clearInterval(tm);const sec=(Date.now()-t0)/1000;setTimeout(()=>finish('days',`Days in order · ${sec.toFixed(1)} s`,miss==0&&sec<25?7:miss<=2?5:2,7),700)}}
+  else{miss++;bad(b);const fb=app.querySelector('.fb');fb.className='fb bad';fb.textContent=`Not yet — what comes after ${n?DAYS[n-1]:'… the start of the week'}?`}
+ });
+};
+
+/* ---------- memory ---------- */
+const mem=()=>{
+ const cards=shuf(GREET.flatMap((p,k)=>[{k,t:p[0]},{k,t:p[1]}]));let open=[],done=0,moves=0;
+ app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Greetings memory</b><b id="mv">0 moves</b></div>
+ <p class="hint">Find the pairs with the same meaning.</p><div class="mem">${cards.map((c,i)=>`<button class="card" data-i="${i}">?</button>`).join('')}</div></div>`;
+ app.querySelector('.back').onclick=menu;
+ app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+  const c=cards[b.dataset.i];if(b.classList.contains('up')||b.classList.contains('done')||open.length==2)return;
+  b.classList.add('up');b.textContent=c.t;say(c.t.replace('…',''));open.push(b);
+  if(open.length==2){moves++;$('#mv').textContent=moves+' moves';const[a,z]=open;
+   if(cards[a.dataset.i].k===cards[z.dataset.i].k){a.className=z.className='card done';good(z);open=[];done++;
+     if(done==GREET.length)setTimeout(()=>finish('mem',`Greetings memory · ${moves} moves`,moves<=9?6:moves<=13?5:2,6),700)}
+   else{bad(z);setTimeout(()=>{a.className=z.className='card';a.textContent=z.textContent='?';open=[]},900)}}
+ });
+};
+
+/* ---------- router ---------- */
+const run=id=>{
+ if(id=='be')mc('be','am · is · are',shuf(BE).slice(0,10),([s,r,a])=>({q:`${s} <span class="gap">&nbsp;</span> ${r}`,opts:['am','is','are'],a,ok:`${s} ${a} ${r}`}));
+ if(id=='con')mc('con','Contraction cut',shuf(CON),([f,a])=>({q:f,opts:shuf([a,...shuf(CONX.filter(x=>x!==a)).slice(0,3)]),a,hint:"' = a missing letter"}));
+ if(id=='pro')mc('pro','Pronoun swap',shuf(PRO).slice(0,8),([s,a])=>{const p=a.split(' ')[0],rest=a.slice(p.length);return{q:s+'<br><span style="font-size:.7em">→ <span class="gap">&nbsp;</span>'+rest+'</span>',opts:shuf([p,...shuf(PROALL.filter(x=>x!==p)).slice(0,3)]),a:p}});
+ if(id=='num'){const ns=shuf([...Array(21).keys()]).slice(0,10);mc('num','Number blast',ns,(n,i)=>{const lis=Math.random()<.5;const near=[n+1,n-1,n+10,n-10,n+2].filter(x=>x>=0&&x<=20&&x!==n);return{q:lis?'🔊 Which number?':`<span style="font-size:1.6em">${n}</span>`,speak:lis?NUM[n]:null,opts:shuf([NUM[n],...shuf(near).slice(0,3).map(x=>NUM[x])]),a:NUM[n],ok:`${n} = ${NUM[n]}`,hint:lis?'Press Listen (the teacher can also say it).':''}});}
+ if(id=='days')days();
+ if(id=='mem')mem();
+ scrollTo({top:0,behavior:'smooth'});
+};
+hud();menu();
+}
+</script>
+</body>
+</html>
