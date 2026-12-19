@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hannah's Party Games</title>
-<meta name="claude:search" content="A colourful classroom game for elementary English learners with mini-games for two lessons: the verb be, short answers, negatives, subject pronouns, countries and nationalities, days of the week and numbers 0 to 100, plus a Passport Control game where players build sentences from word tiles. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
+<meta name="claude:search" content="A colourful classroom game for elementary English learners with mini-games for two lessons: the verb be, short answers, negatives, subject pronouns, countries and nationalities, days of the week and numbers 0 to 100, plus Passport Control, Spelling Bee, an a/an speed round and a memory game for lessons 1A to 2A. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header p{margin:4px 0 0;opacity:.9}
 .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 100% 0,rgba(255,255,255,.12) 0 6deg,transparent 6deg 14deg);pointer-events:none}
 </style>
 <header><div class="rays"></div><div class="in">
-<div><h1>Hannah's Party Games</h1><p>English File Elementary · Lessons 1A–1B · grammar &amp; vocabulary</p></div>
+<div><h1>Hannah's Party Games</h1><p>English File Elementary · Lessons 1A–2A · grammar &amp; vocabulary</p></div>
 <div class="hud"><span class="pill">⭐ <b id="score">0</b> points</span><span class="pill">🔥 streak <b id="streak">0</b></span><span class="pill">🏆 best <b id="best">0</b></span></div>
 </div></header>
 
@@ -103,6 +103,22 @@ main{max-width:1100px;margin:auto;padding:24px 16px 48px}
 .howto div{background:light-dark(#fff3bf,#3b2e0a);border-radius:16px;padding:16px;font-weight:800;font-size:19px;text-align:center}
 .line .tile2{background:var(--sun);color:#22121a}
 .tile2.gone{visibility:hidden}
+.ltr{background:#f08c00;color:#fff;font-family:Fredoka;font-size:30px;min-width:56px;min-height:60px;box-shadow:0 4px 0 #0004;text-transform:lowercase}
+.ltr.gone{visibility:hidden}
+.slots2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.slots2 span{width:52px;height:60px;border-bottom:5px solid var(--red);display:grid;place-items:center;font-family:Fredoka;font-size:34px}
+.big2{font-size:clamp(70px,14vw,110px);line-height:1}
+.ab{display:flex;gap:16px;justify-content:center}.ab .opt{min-width:140px;font-size:44px}
+.timer{font-family:Fredoka;font-size:28px;color:var(--red)}
+.scene{display:flex;justify-content:space-between;align-items:end;background:light-dark(#e7f5ff,#10263f);border-radius:18px;padding:18px;min-height:170px;margin-bottom:14px}
+.scene .near{font-size:64px}.scene .far{font-size:30px;opacity:.85}
+.bagshow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}
+.bagshow div{background:light-dark(#fff3bf,#3b2e0a);border-radius:16px;padding:10px 14px;font-size:20px;font-weight:800;text-align:center;min-width:120px}
+.bagshow div b{display:block;font-size:48px}
+.pick{background:var(--card);color:var(--ink);border:3px solid var(--mute);border-radius:16px;padding:10px;font-weight:800;font-size:18px;min-width:120px}
+.pick b{display:block;font-size:44px}
+.pick.on{border-color:#1d6fd6;background:light-dark(#e7f5ff,#10263f)}
+.pick.ok{border-color:var(--ok)}.pick.bad{border-color:var(--bad);opacity:.6}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:0 16px 30px}
 </style>
 <footer>Have fun! Scores stay on this device.</footer>
@@ -138,6 +154,16 @@ const NEG=[["She's Australian.","She isn't Australian.",["She not Australian.","
 const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
 const W100=n=>n==100?"a hundred":n<20?NUM[n]:TENS[Math.floor(n/10)]+(n%10?"-"+NUM[n%10]:"");
 
+/* ---------- Lesson 3 + 4 data ---------- */
+const TSAY=[["📖👐","Open your books."],["🧍⬆️","Stand up."],["🪑⬇️","Sit down."],["🚪👉","Close the door."],["👀📋","Look at the board."],["📱🔕","Turn off your mobile."],["👂🔁","Listen and repeat."],["🤫","Please stop talking!"],["👫","Work in pairs."],["❓✏️","Answer the questions."],["📄👁️","Read the text."],["8️⃣4️⃣📖","Go to page 84."]];
+const POSS=[["👦 Tom","___ name is Tom.","His"],["👧 Anna","___ name is Anna.","Her"],["🙋 I'm Ali.","___ name is Ali.","My"],["👫 Mike and Hannah","___ names are Mike and Hannah.","Their"],["🏫 The school","___ name is Queen's School.","Its"],["👨‍👩‍👧 We're from London.","___ house is in London.","Our"],["🫵 Hello!","What's ___ name?","your"],["👨‍🏫 Mr Smith","___ first name is John.","His"],["👩‍🏫 Mrs Archer","___ first name is Mary.","Her"],["🐶 The dog","___ name is Max.","Its"],["👭 Lena and Sofia","___ desks are near the window.","Their"],["🙋 I'm Aigerim.","___ desk is near the door.","My"]];
+const POSSALL=["My","Your","His","Her","Its","Our","Their"];
+const SPELL=[["🚪","door"],["🗄️","desk"],["🪑","chair"],["📋","board"],["🍽️","table"],["🪟","window"],["🧱","wall"],["📖","book"],["🖊️","pen"],["🖥️","computer"],["🖼️","picture"],["🔑","key"]];
+const AAN=[["☂️","umbrella","an"],["🍎","apple","an"],["🥚","egg","an"],["🍊","orange","an"],["🪪","identity card","an"],["🎵","iPod","an"],["📧","email","an"],["🐘","elephant","an"],["🍦","ice cream","an"],["📖","book","a"],["🖊️","pen","a"],["🔑","key","a"],["⌚","watch","a"],["📕","dictionary","a"],["🎓","university","a"],["👜","bag","a"],["💻","laptop","a"],["🎟️","ticket","a"],["🪙","coin","a"],["👕","uniform","a"],["🐱","cat","a"],["🪑","chair","a"]];
+const PLUR=[["🔑","key","keys",["keyes","keies"]],["⌚","watch","watches",["watchs","watchies"]],["📦","box","boxes",["boxs","boxies"]],["📔","diary","diaries",["diarys","diaryes"]],["🌍","country","countries",["countrys","countryes"]],["👨","man","men",["mans","mens"]],["👩","woman","women",["womans","womens"]],["🧒","child","children",["childs","childrens"]],["🧑","person","people",["persons","peoples"]],["📖","book","books",["bookes","bookies"]],["🖊️","pen","pens",["penes","penies"]],["🏙️","city","cities",["citys","cityes"]],["☂️","umbrella","umbrellas",["umbrellaes","umbrellies"]],["🖥️","computer","computers",["computeres","computeries"]]];
+const THT=[["🔑","a key","keys"],["⌚","a watch","watches"],["🎟️","a ticket","tickets"],["📷","a photo","photos"],["🖊️","a pen","pens"],["📖","a book","books"],["🎧","headphones","headphones"],["👓","glasses","glasses"],["🐶","a dog","dogs"]];
+const BAGITEMS=[["📖","a book"],["🪙","a coin"],["💳","a credit card"],["📔","a diary"],["👓","glasses"],["🎧","headphones"],["🔑","a key"],["💻","a laptop"],["🖊️","a pen"],["✏️","a pencil"],["📷","a photo"],["👛","a purse"],["✂️","scissors"],["🕶️","sunglasses"],["🎟️","a ticket"],["☂️","an umbrella"],["⌚","a watch"],["📱","a mobile"],["🍎","an apple"],["🪪","an identity card"]];
+
 const GAMES=[
  {id:'be',les:1,sec:'Grammar',ico:'🎯',t:'am · is · are',d:'Pick the right form of be. 10 questions — fast answers keep your streak!'},
  {id:'pro',les:1,sec:'Grammar',ico:'🔁',t:'Pronoun swap',d:'Replace the name with a pronoun + contraction: Julia is → She\'s.'},
@@ -147,13 +173,20 @@ const GAMES=[
  {id:'neg',les:2,sec:'Grammar',ico:'🚫',t:'Make it negative',d:'Turn the sentence into a negative: She\'s Spanish → She isn\'t Spanish.'},
  {id:'nat',les:2,sec:'Vocabulary',ico:'🌍',t:'Countries & nationalities',d:'See the country and flag — pick the nationality. Japan → Japanese.'},
  {id:'pass',les:2,sec:'Challenge',ico:'🛂',t:'Passport Control',d:'NEW! You are the airport officer 👮 Read the passport and build sentences with word tiles.'},
+ {id:'tsay',les:3,sec:'Vocabulary',ico:'🗣️',t:'Teacher says!',d:'Look at the picture. What does the teacher say? Open your books! Stand up!'},
+ {id:'poss',les:3,sec:'Grammar',ico:'👦',t:'my · your · his · her',d:'Tom → HIS name. Anna → HER name. Choose the right word!'},
+ {id:'spell',les:3,sec:'Challenge',ico:'🐝',t:'Spelling Bee',d:'NEW! Listen to the word and tap the letters in the right order. D-O-O-R!'},
+ {id:'aan',les:4,sec:'Grammar',ico:'⚡',t:'a or an? Speed round',d:'30 seconds! a pen, an umbrella… How many can you get?'},
+ {id:'plur',les:4,sec:'Grammar',ico:'🔢',t:'One or many?',d:'a key → three keys, a man → two men. Choose the plural!'},
+ {id:'tht',les:4,sec:'Grammar',ico:'👉',t:'this · that · these · those',d:'Here or there? One or many? Choose the right word.'},
+ {id:'bag',les:4,sec:'Challenge',ico:'🎒',t:'What\'s in the bag?',d:'NEW! Remember the things in the bag — then find them! A memory game.'},
  {id:'n100',les:2,sec:'Vocabulary',ico:'💯',t:'Number blast 21–100',d:'Listen or read: is it 13 or 30? 45 or 54? Pick the right number.'},
 ];
 
 /* ---------- menu ---------- */
 const menu=()=>{
- const L=S.les||2;
- const tabs=`<div class="tabs">${[1,2].map(n=>`<button class="tab${n==L?' on':''}" data-l="${n}">Lesson ${n}</button>`).join('')}</div>`;
+ const L=S.les||4;
+ const tabs=`<div class="tabs">${[1,2,3,4].map(n=>`<button class="tab${n==L?' on':''}" data-l="${n}">Lesson ${n}</button>`).join('')}</div>`;
  const block=s=>`<h2 class="sec">${s}</h2><div class="menu">`+GAMES.filter(g=>g.sec==s&&g.les==L).map(g=>`<button class="tile" data-g="${g.id}"><span class="ico">${g.ico}</span><span class="tag">${g.sec}</span><h2>${g.t}</h2><span>${g.d}</span><span class="stars">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</span></button>`).join('')+'</div>';
  app.innerHTML=tabs+block('Grammar')+block('Vocabulary')+(GAMES.some(g=>g.sec=='Challenge'&&g.les==L)?block('Challenge'):'')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>run(b.dataset.g));
@@ -184,10 +217,10 @@ const mc=(id,title,items,render)=>{
 };
 
 const finish=(id,title,right,total)=>{
- const st=right==total?3:right>=total*.7?2:right>0?1:0;
+ const st=right>=total?3:right>=total*.7?2:right>0?1:0;
  S.stars[id]=Math.max(S.stars[id]||0,st);save();
  app.innerHTML=`<div class="stage end"><h2 class="big">${st==3?'Perfect!':st==2?'Great job!':'Good try!'}</h2>
- <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="font-size:22px"><b>${right}/${total}</b> right first time · ${title}</p>
+ <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="font-size:22px">${total===1?'':`<b>${right}/${total}</b> right first time · `}${title}</p>
  <div class="row"><button class="go" id="again">Play again</button><button class="ghost" id="home">All games</button></div></div>`;
  $('#again').onclick=()=>run(id);$('#home').onclick=menu;
  if(st==3)burst($('.big'),['🎉','⭐','🥳','✨']);
@@ -270,6 +303,66 @@ const passport=()=>{
  intro();
 };
 
+
+/* ---------- spelling bee ---------- */
+const spell=()=>{const words=shuf(SPELL).slice(0,6);let k=0,right=0;
+ const next=()=>{if(k>=words.length)return finish('spell','Spelling Bee',right,words.length);
+  const [e,w]=words[k];let pos=0,miss=0;
+  app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Spelling Bee 🐝 · ${k+1}/${words.length}</b><button class="say">🔊 Listen</button></div>
+  <div class="big2">${e}</div><div class="slots2">${[...w].map(()=>'<span></span>').join('')}</div>
+  <div class="pool">${shuf([...w]).map(c=>`<button class="ltr">${c}</button>`).join('')}</div>
+  <div class="row"><button class="ghost" id="hnt">💡 Hint</button></div><div class="fb"></div></div>`;
+  app.querySelector('.back').onclick=menu;const sp=()=>say(w);app.querySelector('.say').onclick=sp;setTimeout(sp,300);
+  const slots=app.querySelectorAll('.slots2 span'),fb=app.querySelector('.fb');
+  const tap=b=>{if(b.classList.contains('gone')||pos>=w.length)return;
+   if(b.textContent===w[pos]){slots[pos].textContent=w[pos];b.classList.add('gone');pos++;
+    if(pos===w.length){if(miss<2)right++;good(slots[pos-1]);fb.className='fb ok';fb.textContent=`${w.toUpperCase()} — ${w.split('').join('-')}! ${shuf(PRAISE.slice(1))[0]}`;say(w);k++;setTimeout(next,1600)}}
+   else{miss++;bad(b);fb.className='fb bad';fb.textContent='Not that letter — listen again! 🔊'}};
+  app.querySelectorAll('.ltr').forEach(b=>b.onclick=()=>tap(b));
+  $('#hnt').onclick=()=>{miss++;const b=[...app.querySelectorAll('.ltr:not(.gone)')].find(x=>x.textContent===w[pos]);if(b)tap(b)};
+ };next()};
+
+/* ---------- a / an speed round ---------- */
+const aan=()=>{let n=0,ok=0,end=Date.now()+30000,cur,timer;
+ app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>a or an? ⚡</b><span class="timer" id="tm">30</span></div>
+ <p class="hint">Tap <b>a</b> or <b>an</b> as fast as you can! You have 30 seconds.</p><div class="row"><button class="go" id="start" style="font-size:24px;min-height:60px">Ready? Go! 🚀</button></div></div>`;
+ app.querySelector('.back').onclick=menu;
+ $('#start').onclick=()=>{end=Date.now()+30000;
+  app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Correct: <span id="ok">0</span></b><span class="timer" id="tm">30</span></div>
+  <div class="big2" id="em"></div><div class="q" id="wd" style="margin:6px 0 18px"></div><div class="ab"><button class="opt" id="ba">a</button><button class="opt" id="ban">an</button></div><div class="fb"></div></div>`;
+  app.querySelector('.back').onclick=()=>{clearInterval(timer);menu()};
+  const show=()=>{cur=shuf(AAN)[0];$('#em').textContent=cur[0];$('#wd').textContent='___ '+cur[1]};
+  const pick=v=>{const fb=app.querySelector('.fb');if(v===cur[2]){ok++;$('#ok').textContent=ok;good($('#wd'));fb.className='fb ok';fb.textContent=`${cur[2]} ${cur[1]} ✔`}else{bad($('#wd'));fb.className='fb bad';fb.textContent=`${cur[2]} ${cur[1]}!`}show()};
+  $('#ba').onclick=()=>pick('a');$('#ban').onclick=()=>pick('an');show();
+  timer=setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));const t=$('#tm');if(t)t.textContent=left;if(left<=0){clearInterval(timer);finish('aan',`a or an? · ${ok} correct in 30 seconds`,ok>=12?1:ok>=8?.75:ok>=4?.3:0,1)}},200)};
+};
+
+/* ---------- this / that / these / those ---------- */
+const tht=()=>mc('tht','this · that · these · those',Array.from({length:8},()=>{const o=shuf(THT)[0];return[o,Math.random()<.5,Math.random()<.5]}),([o,near,many])=>{
+ const pl=many||o[1]===o[2];const a=near?(pl?'these':'this'):(pl?'those':'that');const n=pl&&o[1]!==o[2]?3:1;const items=Array(n).fill(o[0]).join('');
+ const scene=near?`<div class="scene"><span class="near">👇${items}</span><span class="far">🧍</span></div>`:`<div class="scene"><span class="near">🧍👉</span><span class="far">${items}</span></div>`;
+ const q=pl?`What are ___ ? They're ${o[2]}.`:`What's ___ ? It's ${o[1]}.`;
+ return{q:scene+`<span style="font-size:.7em">${q}</span>`,opts:['this','that','these','those'],a,ok:q.replace('___',a),hint:'👇 here = this / these   ·   👉 over there = that / those'}});
+
+/* ---------- what's in the bag (memory) ---------- */
+const bag=()=>{let round=0,score=0,max=0;const sizes=[4,5,6];
+ const play=()=>{if(round>=sizes.length)return finish('bag',`What's in the bag? · ${score}/${max}`,score,max);
+  const n=sizes[round];const pick=shuf(BAGITEMS);const inbag=pick.slice(0,n),extra=pick.slice(n,n+(10-n));
+  app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Round ${round+1} of 3 · look! 👀</b><span class="timer" id="tm">6</span></div>
+  <p class="task" style="text-align:center">🎒 In my bag I have…</p><div class="bagshow">${inbag.map(([e,w])=>`<div><b>${e}</b>${w}</div>`).join('')}</div></div>`;
+  app.querySelector('.back').onclick=()=>{clearInterval(t);menu()};
+  let left=6;const t=setInterval(()=>{left--;const el=$('#tm');if(el)el.textContent=left;if(left<=0){clearInterval(t);ask()}},1000);
+  const ask=()=>{const all=shuf([...inbag,...extra]);
+   app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Round ${round+1} of 3</b><span></span></div>
+   <p class="task" style="text-align:center">What's in the bag? Tap ${n} things!</p><div class="bagshow">${all.map(([e,w],i)=>`<button class="pick" data-i="${i}"><b>${e}</b>${w}</button>`).join('')}</div>
+   <div class="row"><button class="go" id="chk">Check ✓</button></div><div class="fb"></div></div>`;
+   app.querySelector('.back').onclick=menu;
+   app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+   $('#chk').onclick=()=>{let got=0;app.querySelectorAll('.pick').forEach(b=>{const it=all[b.dataset.i],was=inbag.includes(it),on=b.classList.contains('on');if(was)b.classList.add(on?'ok':'bad');if(on&&was)got++;b.disabled=true});
+    score+=got;max+=n;const fb=app.querySelector('.fb');fb.className='fb '+(got==n?'ok':'bad');fb.textContent=got==n?`All ${n}! ${shuf(PRAISE.slice(1))[0]}`:`${got} of ${n} — the green ones were in the bag.`;if(got==n)good($('#chk'));
+    $('#chk').textContent='Next ➜';$('#chk').disabled=false;$('#chk').onclick=()=>{round++;play()}}};
+ };play()};
+
 /* ---------- router ---------- */
 const run=id=>{
  if(id=='be')mc('be','am · is · are',shuf(BE).slice(0,10),([s,r,a])=>({q:`${s} <span class="gap">&nbsp;</span> ${r}`,opts:['am','is','are'],a,ok:`${s} ${a} ${r}`}));
@@ -281,6 +374,13 @@ const run=id=>{
  if(id=='nat')mc('nat','Countries & nationalities',shuf(NAT).slice(0,10),([c,fl,a])=>{const others=shuf(NAT.filter(x=>x[2]!==a)).slice(0,2).map(x=>x[2]);const fake=shuf(NATFAKE)[0];return{q:`<span style="font-size:1.4em">${fl}</span><br>${c}`,opts:shuf([a,...others,fake]),a,ok:`${c} → ${a}`,hint:'Nationalities start with a capital letter.'}});
  if(id=='n100'){const ns=shuf([...Array(80).keys()].map(x=>x+21)).slice(0,10);mc('n100','Number blast 21–100',ns,n=>{const lis=Math.random()<.5;const t=Math.floor(n/10),u=n%10;let near=[n+10,n-10,n+1,n-1,(u&&u!=t)?u*10+t:null,(n>=30&&n<100&&u==0)?t+10:null].filter(x=>x&&x>=13&&x<=100&&x!==n);near=[...new Set(near)];return{q:lis?'🔊 Which number?':`<span style="font-size:1.4em">${W100(n)}</span>`,speak:lis?W100(n):null,opts:shuf([n,...shuf(near).slice(0,3)]).map(String),a:String(n),ok:`${n} = ${W100(n)}`,hint:lis?'Press Listen (the teacher can also say it).':'Read the word — pick the number.'}})}
  if(id=='pass')passport();
+ if(id=='spell')spell();
+ if(id=='aan')aan();
+ if(id=='tht')tht();
+ if(id=='bag')bag();
+ if(id=='tsay')mc('tsay','Teacher says!',shuf(TSAY).slice(0,8),([e,a])=>({q:`<span style="font-size:1.6em">${e}</span><br><span style="font-size:.6em">What does the teacher say?</span>`,opts:shuf([a,...shuf(TSAY.filter(x=>x[1]!==a)).slice(0,3).map(x=>x[1])]),a,ok:a+' ✔'}));
+ if(id=='poss')mc('poss','my · your · his · her',shuf(POSS).slice(0,8),([who,sent,a])=>{const cap=sent.startsWith('___');const opts=shuf([a,...shuf(POSSALL.filter(x=>x.toLowerCase()!==a.toLowerCase())).slice(0,3)].map(x=>cap?x[0].toUpperCase()+x.slice(1):x.toLowerCase()));return{q:`${who}<br><span style="font-size:.8em">${sent.replace('___','<span class="gap">&nbsp;</span>')}</span>`,opts,a:cap?a[0].toUpperCase()+a.slice(1):a.toLowerCase(),ok:sent.replace('___',a)}});
+ if(id=='plur')mc('plur','One or many?',shuf(PLUR).slice(0,8),([e,w,a,x])=>({q:`<span style="font-size:1.3em">${e}</span> one ${w}<br><span style="font-size:1.3em">${e}${e}${e}</span> three ___`,opts:shuf([a,w,...x]),a,ok:`one ${w} → three ${a}`,hint:'+s · +es (ch, sh, s, x) · y → ies · man → men…'}));
  if(id=='days')days();
  if(id=='mem')mem();
  scrollTo({top:0,behavior:'smooth'});
