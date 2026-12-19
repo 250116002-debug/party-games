@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hannah's Party Games</title>
-<meta name="claude:search" content="A colourful classroom game for elementary English learners with mini-games for two lessons: the verb be, short answers, negatives, subject pronouns, countries and nationalities, days of the week and numbers 0 to 100. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
+<meta name="claude:search" content="A colourful classroom game for elementary English learners with mini-games for two lessons: the verb be, short answers, negatives, subject pronouns, countries and nationalities, days of the week and numbers 0 to 100, plus a Passport Control game where players build sentences from word tiles. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,25 @@ main{max-width:1100px;margin:auto;padding:24px 16px 48px}
 .burst{position:fixed;pointer-events:none;font-size:28px;animation:fly 900ms ease-out forwards;z-index:9}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start;text-align:left}
+@media(max-width:720px){.pp{grid-template-columns:minmax(0,1fr)}}
+.pass{position:relative;background:#16346b;color:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 0 #0b1f45}
+.pass h3{margin:0 0 10px;font-family:Fredoka;font-size:18px;letter-spacing:.5px;color:#ffd23f}
+.pass .ph{font-size:64px;background:#fff;border-radius:12px;width:96px;height:96px;display:grid;place-items:center;float:left;margin-right:14px}
+.pass dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:16px}
+.pass dt{opacity:.7}.pass dd{margin:0;font-weight:800}
+.pass .flag{font-size:30px;clear:both;padding-top:10px}
+.stamp{position:absolute;inset:auto 10px 14px auto;border:5px solid #1fa463;color:#1fa463;background:#ffffffee;font-family:Fredoka;font-size:30px;padding:4px 14px;border-radius:10px;transform:rotate(-14deg) scale(2);opacity:0;transition:.35s}
+.stamp.on{opacity:1;transform:rotate(-14deg) scale(1)}
+.queue{font-size:26px;letter-spacing:4px;margin:4px 0 0}
+.task{font-family:Fredoka;font-size:clamp(22px,4vw,32px);margin:0 0 6px}
+.line{min-height:66px;border:3px dashed var(--mute);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.line:empty::before{content:"Tap the words in order…";color:var(--mute)}
+.tile2{background:#1d6fd6;color:#fff;font-family:Fredoka;font-size:26px;min-height:56px;padding:0 18px;box-shadow:0 4px 0 #0004}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.howto div{background:light-dark(#fff3bf,#3b2e0a);border-radius:16px;padding:16px;font-weight:800;font-size:19px;text-align:center}
+.line .tile2{background:var(--sun);color:#22121a}
+.tile2.gone{visibility:hidden}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:0 16px 30px}
 </style>
 <footer>Have fun! Scores stay on this device.</footer>
@@ -127,6 +146,7 @@ const GAMES=[
  {id:'yn',les:2,sec:'Grammar',ico:'❓',t:'Yes, I am / No, I\'m not',d:'Choose the correct short answer. Careful: Yes, I am — never Yes, I\'m!'},
  {id:'neg',les:2,sec:'Grammar',ico:'🚫',t:'Make it negative',d:'Turn the sentence into a negative: She\'s Spanish → She isn\'t Spanish.'},
  {id:'nat',les:2,sec:'Vocabulary',ico:'🌍',t:'Countries & nationalities',d:'See the country and flag — pick the nationality. Japan → Japanese.'},
+ {id:'pass',les:2,sec:'Challenge',ico:'🛂',t:'Passport Control',d:'NEW! You are the airport officer 👮 Read the passport and build sentences with word tiles.'},
  {id:'n100',les:2,sec:'Vocabulary',ico:'💯',t:'Number blast 21–100',d:'Listen or read: is it 13 or 30? 45 or 54? Pick the right number.'},
 ];
 
@@ -135,7 +155,7 @@ const menu=()=>{
  const L=S.les||2;
  const tabs=`<div class="tabs">${[1,2].map(n=>`<button class="tab${n==L?' on':''}" data-l="${n}">Lesson ${n}</button>`).join('')}</div>`;
  const block=s=>`<h2 class="sec">${s}</h2><div class="menu">`+GAMES.filter(g=>g.sec==s&&g.les==L).map(g=>`<button class="tile" data-g="${g.id}"><span class="ico">${g.ico}</span><span class="tag">${g.sec}</span><h2>${g.t}</h2><span>${g.d}</span><span class="stars">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</span></button>`).join('')+'</div>';
- app.innerHTML=tabs+block('Grammar')+block('Vocabulary')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
+ app.innerHTML=tabs+block('Grammar')+block('Vocabulary')+(GAMES.some(g=>g.sec=='Challenge'&&g.les==L)?block('Challenge'):'')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>run(b.dataset.g));
  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.les=+b.dataset.l;save();menu()});
  $('#reset').onclick=()=>{S={score:0,streak:0,best:0,stars:{},les:L};save();hud();menu()};
@@ -204,6 +224,52 @@ const mem=()=>{
  });
 };
 
+
+/* ---------- passport control (made for young learners) ---------- */
+const PEOPLE=[["Ana","f"],["Kenji","m"],["Lena","f"],["Max","m"],["Carlos","m"],["Aigerim","f"],["Tom","m"],["Mei","f"],["Luca","m"],["Olga","f"],["Daniyar","m"],["Sofia","f"]];
+const KIDNAT=["England","Spain","Turkey","Germany","Mexico","the USA","Brazil","Italy","Russia","China","Japan","France","Kazakhstan","Argentina"];
+const PRAISE=["Great job, officer! 👮","Super! ⭐","Brilliant! 🎉","Well done! 👏","You're a star! 🌟","Perfect! ✅"];
+const passport=()=>{
+ const ppl=shuf(PEOPLE).slice(0,6);let k=0,right=0;
+ const pool=NAT.filter(x=>KIDNAT.includes(x[0]));
+ const mk=([name,g])=>{const c=shuf(pool)[0];const age=21+Math.floor(Math.random()*79);const face=age>64?(g=='f'?'👵':'👴'):shuf(g=='f'?['👩','👩‍🦰','👱‍♀️']:['👨','👨‍🦱','👱‍♂️'])[0];return{name,g,pr:g=='f'?'She':'He',opr:g=='f'?'He':'She',country:c[0],flag:c[1],nat:c[2],age,face}};
+ const tasks=p=>{const lo=p.pr.toLowerCase();const other=shuf(pool.filter(x=>x[0]!==p.country))[0];
+  const wrongAge=(p.age%10>1&&Math.floor(p.age/10)!==p.age%10)?(p.age%10)*10+Math.floor(p.age/10):(p.age+10>100?p.age-10:p.age+10);const yes=Math.random()<.5;
+  return shuf([
+   {q:`Where is ${p.name} from? 🌍`,a:`${p.pr}'s from ${p.country}`,x:[`${p.opr}'s`,p.nat],tip:'Start with He\'s or She\'s.',end:'.'},
+   {q:`What nationality is ${p.name}? 🏳️`,a:`${p.pr}'s ${p.nat}`,x:[p.country,`${p.opr}'s`],tip:'Nationality: Japan → Japanese.',end:'.'},
+   {q:`How old is ${p.name}? 🎂`,a:`${p.pr}'s ${W100(p.age)}`,x:[W100(wrongAge),`${p.opr}'s`],tip:'Look at Age on the passport.',end:'.'},
+   {q:`Is ${p.name} from ${other[0]}? ❌`,a:`${p.pr} isn't from ${other[0]}`,x:["aren't",other[2]],tip:'Use isn\'t.',end:'.'},
+   yes?{q:`Is ${p.name} ${p.nat}? 🤔`,a:`Yes, ${lo} is`,x:['No,',"isn't"],tip:'Look at the passport! Short answer.',end:'.'}
+      :{q:`Is ${p.name} ${other[2]}? 🤔`,a:`No, ${lo} isn't`,x:['Yes,','is'],tip:'Look at the passport! Short answer.',end:'.'},
+   {q:`Ask ${p.name} a question: from ${other[0]}? 🎤`,a:`Are you from ${other[0]}`,x:['Is','You'],tip:'Questions start with Are or Is.',end:'?'}
+  ])[0]};
+ const intro=()=>{app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Passport Control 🛂</b><span></span></div>
+  <p class="task" style="text-align:center">You are the airport officer! 👮</p>
+  <div class="howto"><div>1️⃣<br>Look at the passport</div><div>2️⃣<br>Tap the words in the right order</div><div>3️⃣<br>Press <b>Check</b> — get the ✔ stamp!</div></div>
+  <p class="hint">💡 Stuck? Press Hint. 🔊 The game reads the sentence for you.</p><div class="row"><button class="go" id="start" style="font-size:24px;min-height:60px">Start! ✈️</button></div></div>`;
+  app.querySelector('.back').onclick=menu;$('#start').onclick=next};
+ const next=()=>{
+  if(k>=ppl.length)return finish('pass','Passport Control',right,ppl.length);
+  const p=mk(ppl[k]);const t=tasks(p);const ans=t.a.split(' ');const words=[...ans,...t.x];let tries=0;
+  app.innerHTML=`<div class="stage"><div class="top"><button class="back">← Games</button><b>Traveller ${k+1} of ${ppl.length}</b><span class="queue">${'🧍'.repeat(ppl.length-k-1)}</span></div>
+  <div class="pp"><div class="pass"><h3>PASSPORT</h3><div class="ph">${p.face}</div><dl><dt>Name</dt><dd>${p.name}</dd><dt>Country</dt><dd>${p.country}</dd><dt>Nationality</dt><dd>${p.nat}</dd><dt>Age</dt><dd>${p.age}</dd></dl><div class="flag">${p.flag}</div><div class="stamp">APPROVED ✔</div></div>
+  <div><p class="task">${t.q}</p><div class="line"></div><div class="pool">${shuf(words).map(w=>`<button class="tile2">${w}</button>`).join('')}</div>
+  <div class="row" style="justify-content:flex-start"><button class="go" id="chk">Check ✓</button><button class="ghost" id="hnt">💡 Hint</button><button class="ghost" id="clr">↺ Clear</button></div><div class="fb"></div></div></div></div>`;
+  app.querySelector('.back').onclick=menu;
+  const line=app.querySelector('.line'),fb=app.querySelector('.fb');
+  const put=b=>{if(b.classList.contains('gone'))return;b.classList.add('gone');const c=document.createElement('button');c.className='tile2';c.textContent=b.textContent;c.onclick=()=>{c.remove();b.classList.remove('gone')};line.appendChild(c)};
+  app.querySelectorAll('.pool .tile2').forEach(b=>b.onclick=()=>put(b));
+  $('#clr').onclick=()=>{line.innerHTML='';app.querySelectorAll('.pool .tile2').forEach(b=>b.classList.remove('gone'))};
+  $('#hnt').onclick=()=>{tries=Math.max(tries,1);const have=[...line.children].map(c=>c.textContent);let n=0;while(n<have.length&&have[n]===ans[n])n++;
+   [...line.children].slice(n).forEach(c=>c.click());const want=ans[n];if(!want)return;const b=[...app.querySelectorAll('.pool .tile2:not(.gone)')].find(x=>x.textContent===want);if(b)put(b);fb.className='fb';fb.textContent='💡 '+t.tip};
+  $('#chk').onclick=()=>{const said=[...line.children].map(c=>c.textContent).join(' ');
+   if(said===t.a){if(!tries)right++;good($('#chk'));fb.className='fb ok';fb.textContent=`${t.a}${t.end}  ${shuf(PRAISE)[0]}`;say(t.a);app.querySelector('.stamp').classList.add('on');app.querySelectorAll('.tile2,#chk,#clr,#hnt').forEach(x=>x.disabled=true);k++;setTimeout(next,1800)}
+   else{tries++;bad(line);fb.className='fb bad';fb.textContent=!said?'Tap the words first 👆':tries>=2?`Almost! Try: ${t.a}${t.end}`:'Not yet — try again! 💪 '+t.tip}};
+ };
+ intro();
+};
+
 /* ---------- router ---------- */
 const run=id=>{
  if(id=='be')mc('be','am · is · are',shuf(BE).slice(0,10),([s,r,a])=>({q:`${s} <span class="gap">&nbsp;</span> ${r}`,opts:['am','is','are'],a,ok:`${s} ${a} ${r}`}));
@@ -214,6 +280,7 @@ const run=id=>{
  if(id=='neg')mc('neg','Make it negative',shuf(NEG),([q,a,w])=>({q,opts:shuf([a,...w]),a}));
  if(id=='nat')mc('nat','Countries & nationalities',shuf(NAT).slice(0,10),([c,fl,a])=>{const others=shuf(NAT.filter(x=>x[2]!==a)).slice(0,2).map(x=>x[2]);const fake=shuf(NATFAKE)[0];return{q:`<span style="font-size:1.4em">${fl}</span><br>${c}`,opts:shuf([a,...others,fake]),a,ok:`${c} → ${a}`,hint:'Nationalities start with a capital letter.'}});
  if(id=='n100'){const ns=shuf([...Array(80).keys()].map(x=>x+21)).slice(0,10);mc('n100','Number blast 21–100',ns,n=>{const lis=Math.random()<.5;const t=Math.floor(n/10),u=n%10;let near=[n+10,n-10,n+1,n-1,(u&&u!=t)?u*10+t:null,(n>=30&&n<100&&u==0)?t+10:null].filter(x=>x&&x>=13&&x<=100&&x!==n);near=[...new Set(near)];return{q:lis?'🔊 Which number?':`<span style="font-size:1.4em">${W100(n)}</span>`,speak:lis?W100(n):null,opts:shuf([n,...shuf(near).slice(0,3)]).map(String),a:String(n),ok:`${n} = ${W100(n)}`,hint:lis?'Press Listen (the teacher can also say it).':'Read the word — pick the number.'}})}
+ if(id=='pass')passport();
  if(id=='days')days();
  if(id=='mem')mem();
  scrollTo({top:0,behavior:'smooth'});
