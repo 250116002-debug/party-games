@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hannah's Party Games</title>
-<meta name="claude:search" content="A colourful classroom game for elementary English learners with four mini-games on the verb be, subject pronouns, days of the week and numbers 0 to 20. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
+<meta name="claude:search" content="A colourful classroom game for elementary English learners with mini-games for two lessons: the verb be, short answers, negatives, subject pronouns, countries and nationalities, days of the week and numbers 0 to 100. Players earn points, streaks and stars and race a timer. Like a quiz show or Kahoot-style practice game for English File Elementary 1A.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header p{margin:4px 0 0;opacity:.9}
 .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 100% 0,rgba(255,255,255,.12) 0 6deg,transparent 6deg 14deg);pointer-events:none}
 </style>
 <header><div class="rays"></div><div class="in">
-<div><h1>Hannah's Party Games</h1><p>English File Elementary · 1A · grammar &amp; vocabulary</p></div>
+<div><h1>Hannah's Party Games</h1><p>English File Elementary · Lessons 1A–1B · grammar &amp; vocabulary</p></div>
 <div class="hud"><span class="pill">⭐ <b id="score">0</b> points</span><span class="pill">🔥 streak <b id="streak">0</b></span><span class="pill">🏆 best <b id="best">0</b></span></div>
 </div></header>
 
@@ -44,6 +44,9 @@ main{max-width:1100px;margin:auto;padding:24px 16px 48px}
 .tile .tag{font-size:13px;font-weight:800;color:var(--red2)}
 .tile .stars{color:var(--sun);font-size:20px;letter-spacing:2px;text-shadow:0 1px 0 #0003}
 .sec{font-family:Fredoka;font-size:28px;margin:28px 0 12px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{background:var(--card);color:var(--ink);font-family:Fredoka;font-size:22px;padding:0 26px;box-shadow:0 4px 0 var(--red2)}
+.tab.on{background:var(--red);color:#fff}
 </style>
 <main id="app"></main>
 
@@ -109,19 +112,33 @@ const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunda
 const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
 const GREET=[["Hello","Hi"],["My name's…","I'm…"],["Very well","Fine"],["Thank you","Thanks"],["Goodbye","Bye"],["Nice to meet you.","Nice to meet you, too."]];
 
+const NAT=[["England","🏴󠁧󠁢󠁥󠁮󠁧󠁿","English"],["Ireland","🇮🇪","Irish"],["Poland","🇵🇱","Polish"],["Scotland","🏴󠁧󠁢󠁳󠁣󠁴󠁿","Scottish"],["Spain","🇪🇸","Spanish"],["Turkey","🇹🇷","Turkish"],["Germany","🇩🇪","German"],["Mexico","🇲🇽","Mexican"],["the USA","🇺🇸","American"],["Argentina","🇦🇷","Argentinian"],["Brazil","🇧🇷","Brazilian"],["Egypt","🇪🇬","Egyptian"],["Hungary","🇭🇺","Hungarian"],["Italy","🇮🇹","Italian"],["Russia","🇷🇺","Russian"],["China","🇨🇳","Chinese"],["Japan","🇯🇵","Japanese"],["the Czech Republic","🇨🇿","Czech"],["France","🇫🇷","French"],["Switzerland","🇨🇭","Swiss"],["Kazakhstan","🇰🇿","Kazakh"]];
+const NATFAKE=["Englandish","Japanish","Chinian","Spainish","Franchese","Germanese","Italish","Brazilish","Swissian","Turkese","Mexicish","Russish","Polandish","Americish"];
+const YN=[["Are you a student?","✔","Yes, I am.",["Yes, I'm.","Yes, you are.","No, I'm not."]],["Are you from Spain?","✘","No, I'm not.",["No, I amn't.","No, you aren't.","Yes, I am."]],["Is Tokyo in Japan?","✔","Yes, it is.",["Yes, it's.","Yes, he is.","No, it isn't."]],["Is Sydney the capital of Australia?","✘","No, it isn't.",["No, it not.","No, she isn't.","Yes, it is."]],["Is Messi Argentinian?","✔","Yes, he is.",["Yes, he's.","Yes, she is.","No, he isn't."]],["Are BTS from Japan?","✘","No, they aren't.",["No, they isn't.","No, we aren't.","Yes, they are."]],["Is your teacher English?","✘","No, he isn't.",["No, he aren't.","No, it isn't.","Yes, he is."]],["Are pasta and pizza Italian?","✔","Yes, they are.",["Yes, they're.","Yes, it is.","No, they aren't."]],["Is the yen from Japan?","✔","Yes, it is.",["Yes, it's.","Yes, they are.","No, it isn't."]],["Are we in Lesson 2?","✔","Yes, we are.",["Yes, we're.","Yes, they are.","No, we aren't."]],["Is Hannah from Paris?","✘","No, she isn't.",["No, she aren't.","No, he isn't.","Yes, she is."]],["Is London in Scotland?","✘","No, it isn't.",["No, it aren't.","No, he isn't.","Yes, it is."]]];
+const NEG=[["She's Australian.","She isn't Australian.",["She not Australian.","She aren't Australian.","She isn't Australia."]],["I'm British.","I'm not British.",["I amn't British.","I isn't British.","I not British."]],["They're Brazilian.","They aren't Brazilian.",["They isn't Brazilian.","They not Brazilian.","They aren't Brazil."]],["It's in South America.","It isn't in South America.",["It aren't in South America.","It not in South America.","Isn't it in South America."]],["You're French.","You aren't French.",["You isn't French.","You not French.","You aren't France."]],["He's from Tokyo.","He isn't from Tokyo.",["He aren't from Tokyo.","He not from Tokyo.","He isn't Tokyo from."]],["We're students.","We aren't students.",["We isn't students.","We not students.","We aren't student."]],["Kenji is Chinese.","Kenji isn't Chinese.",["Kenji aren't Chinese.","Kenji not Chinese.","Kenji isn't China."]]];
+const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const W100=n=>n==100?"a hundred":n<20?NUM[n]:TENS[Math.floor(n/10)]+(n%10?"-"+NUM[n%10]:"");
+
 const GAMES=[
- {id:'be',sec:'Grammar',ico:'🎯',t:'am · is · are',d:'Pick the right form of be. 10 questions — fast answers keep your streak!'},
- {id:'pro',sec:'Grammar',ico:'🔁',t:'Pronoun swap',d:'Replace the name with a pronoun + contraction: Julia is → She\'s.'},
- {id:'days',sec:'Vocabulary',ico:'📅',t:'Days in order',d:'Tap the days of the week from Monday to Sunday. Beat the clock!'},
- {id:'num',sec:'Vocabulary',ico:'🔢',t:'Number blast 0–20',d:'Listen or read the number and pick the right word. Spelling counts.'},
+ {id:'be',les:1,sec:'Grammar',ico:'🎯',t:'am · is · are',d:'Pick the right form of be. 10 questions — fast answers keep your streak!'},
+ {id:'pro',les:1,sec:'Grammar',ico:'🔁',t:'Pronoun swap',d:'Replace the name with a pronoun + contraction: Julia is → She\'s.'},
+ {id:'days',les:1,sec:'Vocabulary',ico:'📅',t:'Days in order',d:'Tap the days of the week from Monday to Sunday. Beat the clock!'},
+ {id:'num',les:1,sec:'Vocabulary',ico:'🔢',t:'Number blast 0–20',d:'Listen or read the number and pick the right word. Spelling counts.'},
+ {id:'yn',les:2,sec:'Grammar',ico:'❓',t:'Yes, I am / No, I\'m not',d:'Choose the correct short answer. Careful: Yes, I am — never Yes, I\'m!'},
+ {id:'neg',les:2,sec:'Grammar',ico:'🚫',t:'Make it negative',d:'Turn the sentence into a negative: She\'s Spanish → She isn\'t Spanish.'},
+ {id:'nat',les:2,sec:'Vocabulary',ico:'🌍',t:'Countries & nationalities',d:'See the country and flag — pick the nationality. Japan → Japanese.'},
+ {id:'n100',les:2,sec:'Vocabulary',ico:'💯',t:'Number blast 21–100',d:'Listen or read: is it 13 or 30? 45 or 54? Pick the right number.'},
 ];
 
 /* ---------- menu ---------- */
 const menu=()=>{
- const block=s=>`<h2 class="sec">${s}</h2><div class="menu">`+GAMES.filter(g=>g.sec==s).map(g=>`<button class="tile" data-g="${g.id}"><span class="ico">${g.ico}</span><span class="tag">${g.sec}</span><h2>${g.t}</h2><span>${g.d}</span><span class="stars">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</span></button>`).join('')+'</div>';
- app.innerHTML=block('Grammar')+block('Vocabulary')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
+ const L=S.les||2;
+ const tabs=`<div class="tabs">${[1,2].map(n=>`<button class="tab${n==L?' on':''}" data-l="${n}">Lesson ${n}</button>`).join('')}</div>`;
+ const block=s=>`<h2 class="sec">${s}</h2><div class="menu">`+GAMES.filter(g=>g.sec==s&&g.les==L).map(g=>`<button class="tile" data-g="${g.id}"><span class="ico">${g.ico}</span><span class="tag">${g.sec}</span><h2>${g.t}</h2><span>${g.d}</span><span class="stars">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</span></button>`).join('')+'</div>';
+ app.innerHTML=tabs+block('Grammar')+block('Vocabulary')+`<div class="row"><button class="ghost" id="reset">Reset scores</button></div>`;
  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>run(b.dataset.g));
- $('#reset').onclick=()=>{S={score:0,streak:0,best:0,stars:{}};save();hud();menu()};
+ app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.les=+b.dataset.l;save();menu()});
+ $('#reset').onclick=()=>{S={score:0,streak:0,best:0,stars:{},les:L};save();hud();menu()};
 };
 
 /* ---------- generic multiple-choice round ---------- */
@@ -193,6 +210,10 @@ const run=id=>{
  if(id=='con')mc('con','Contraction cut',shuf(CON),([f,a])=>({q:f,opts:shuf([a,...shuf(CONX.filter(x=>x!==a)).slice(0,3)]),a,hint:"' = a missing letter"}));
  if(id=='pro')mc('pro','Pronoun swap',shuf(PRO).slice(0,8),([s,a])=>{const p=a.split(' ')[0],rest=a.slice(p.length);return{q:s+'<br><span style="font-size:.7em">→ <span class="gap">&nbsp;</span>'+rest+'</span>',opts:shuf([p,...shuf(PROALL.filter(x=>x!==p)).slice(0,3)]),a:p}});
  if(id=='num'){const ns=shuf([...Array(21).keys()]).slice(0,10);mc('num','Number blast',ns,(n,i)=>{const lis=Math.random()<.5;const near=[n+1,n-1,n+10,n-10,n+2].filter(x=>x>=0&&x<=20&&x!==n);return{q:lis?'🔊 Which number?':`<span style="font-size:1.6em">${n}</span>`,speak:lis?NUM[n]:null,opts:shuf([NUM[n],...shuf(near).slice(0,3).map(x=>NUM[x])]),a:NUM[n],ok:`${n} = ${NUM[n]}`,hint:lis?'Press Listen (the teacher can also say it).':''}});}
+ if(id=='yn')mc('yn','Short answers',shuf(YN).slice(0,8),([q,m,a,w])=>({q:q+` <span style="font-size:.8em">${m}</span>`,opts:shuf([a,...w]),a,hint:'✔ = yes  ·  ✘ = no'}));
+ if(id=='neg')mc('neg','Make it negative',shuf(NEG),([q,a,w])=>({q,opts:shuf([a,...w]),a}));
+ if(id=='nat')mc('nat','Countries & nationalities',shuf(NAT).slice(0,10),([c,fl,a])=>{const others=shuf(NAT.filter(x=>x[2]!==a)).slice(0,2).map(x=>x[2]);const fake=shuf(NATFAKE)[0];return{q:`<span style="font-size:1.4em">${fl}</span><br>${c}`,opts:shuf([a,...others,fake]),a,ok:`${c} → ${a}`,hint:'Nationalities start with a capital letter.'}});
+ if(id=='n100'){const ns=shuf([...Array(80).keys()].map(x=>x+21)).slice(0,10);mc('n100','Number blast 21–100',ns,n=>{const lis=Math.random()<.5;const t=Math.floor(n/10),u=n%10;let near=[n+10,n-10,n+1,n-1,(u&&u!=t)?u*10+t:null,(n>=30&&n<100&&u==0)?t+10:null].filter(x=>x&&x>=13&&x<=100&&x!==n);near=[...new Set(near)];return{q:lis?'🔊 Which number?':`<span style="font-size:1.4em">${W100(n)}</span>`,speak:lis?W100(n):null,opts:shuf([n,...shuf(near).slice(0,3)]).map(String),a:String(n),ok:`${n} = ${W100(n)}`,hint:lis?'Press Listen (the teacher can also say it).':'Read the word — pick the number.'}})}
  if(id=='days')days();
  if(id=='mem')mem();
  scrollTo({top:0,behavior:'smooth'});
